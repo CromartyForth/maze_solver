@@ -107,13 +107,20 @@ class cell:
             self.__win.draw_line(line, "orange")
             print("look a new line?")
     
+
+    def draw_move(self, to_cell, undo=False):
         fill = "red" if undo == True else "grey"
 
-        centerX = (self.__x2 - self.__x1) + self.__x1
-        centerY = (self.__y2 - self.__y1) + self.__y1
-        selfCenter = Point(centerX , centerY)
+        centerX = ((self.__x2 - self.__x1) / 2 ) + self.__x1
+        centerY = ((self.__y2 - self.__y1) / 2 ) + self.__y1
+        self_center = Point(centerX , centerY)
 
+        centerX = ((to_cell.__x2 - to_cell.__x1) / 2) + to_cell.__x1
+        centerY = ((to_cell.__y2 - to_cell.__y1) / 2) + to_cell.__y1
+        to_cell_center = Point(centerX , centerY)
 
+        line = Line(self_center, to_cell_center)
+        self.__win.draw_line(line, fill)
 
 
 def main():
@@ -124,7 +131,13 @@ def main():
 
     cell2 = cell(win)
     cell2.draw(50,10,80,40)
+
+    cell3 = cell(win)
+    cell3.draw(10,50,40,80)
     
+    cell1.draw_move(cell2)
+    cell2.draw_move(cell3)
+
     win.wait_for_close()
 
 
