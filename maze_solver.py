@@ -74,7 +74,7 @@ class Cell:
         if self.__win is None:
             return
         
-        fill = "white"
+        fill = "#d9d9d9"
         if self.has_top_wall == True:
             fill = "green"
         pt1 = Point(self.__x1, self.__y1)
@@ -82,7 +82,7 @@ class Cell:
         line = Line(pt1, pt2)
         self.__win.draw_line(line, fill)
 
-        fill = "white"
+        fill = "#d9d9d9"
         if self.has_right_wall == True:
             fill = "red"
         pt1 = Point(self.__x2, self.__y1)
@@ -90,7 +90,7 @@ class Cell:
         line = Line(pt1, pt2)
         self.__win.draw_line(line, fill)
         
-        fill = "white"
+        fill = "#d9d9d9"
         if self.has_bottom_wall == True:
             fill = "blue"
         pt1 = Point(self.__x2, self.__y2)
@@ -98,7 +98,7 @@ class Cell:
         line = Line(pt1, pt2)
         self.__win.draw_line(line, fill)
 
-        fill = "white"
+        fill = "#d9d9d9"
         if self.has_left_wall == True:
             fill = "orange"
         pt1 = Point(self.__x1, self.__y2)
@@ -146,6 +146,7 @@ class Maze:
 
         self.__cells = [[0] * self.num_rows] * self.num_cols
         self.__create_cells()
+        self.__break_entrance_and_exit()
     
     def __create_cells(self):
         for i in range(self.num_cols):
@@ -174,10 +175,11 @@ class Maze:
     def __break_entrance_and_exit(self):
         # remove top left wall
         self.__cells[0][0].has_top_wall = False
+        self.__draw_cell(0, 0)
 
         # remove bottom right wall
-        self.__cells[self.num_cols][self.num_rows].has_bottom_wall = False
-
+        self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False
+        self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
 
 
 def main():
