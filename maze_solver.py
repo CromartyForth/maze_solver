@@ -1,4 +1,5 @@
 from tkinter import Tk, BOTH, Canvas
+import time
 
 class Window:
 
@@ -46,9 +47,9 @@ class Line:
     def draw(self, canvas, fill_colour):
         canvas.create_line(self.point1.X, self.point1.Y, self.point2.X, self.point2.Y, fill=fill_colour, width=2)
 
-class cell:
-    def __init__(self, window):
-        self.__win = window
+class Cell:
+    def __init__(self, win):
+        self.__win = win
         
         self.has_left_wall = True
         self.has_right_wall = True
@@ -69,47 +70,48 @@ class cell:
         self.__x2 = x2
         self.__y1 = y1
         self.__y2 = y2
-       
-        # draw top wall
-        if self.has_top_wall == True:
-            print("has top")
-            pt1 = Point(self.__x1, self.__y1)
-            print(pt1.X, pt1.Y)
-            pt2 = Point(self.__x2, self.__y1)
-            line = Line(pt1, pt2)
-            self.__win.draw_line(line, "green")
-            print("look a new line?")
 
-        if self.has_right_wall == True:
-            print("has top")
-            pt1 = Point(self.__x2, self.__y1)
-            print(pt1.X, pt1.Y)
-            pt2 = Point(self.__x2, self.__y2)
-            line = Line(pt1, pt2)
-            self.__win.draw_line(line, "red")
-            print("look a new line?")
+        if self.__win is None:
+            return
         
-        if self.has_bottom_wall == True:
-            print("has top")
-            pt1 = Point(self.__x2, self.__y2)
-            print(pt1.X, pt1.Y)
-            pt2 = Point(self.__x1, self.__y2)
-            line = Line(pt1, pt2)
-            self.__win.draw_line(line, "blue")
-            print("look a new line?")
+        fill = "white"
+        if self.has_top_wall == True:
+            fill = "green"
+        pt1 = Point(self.__x1, self.__y1)
+        pt2 = Point(self.__x2, self.__y1)
+        line = Line(pt1, pt2)
+        self.__win.draw_line(line, fill)
 
+        fill = "white"
+        if self.has_right_wall == True:
+            fill = "red"
+        pt1 = Point(self.__x2, self.__y1)
+        pt2 = Point(self.__x2, self.__y2)
+        line = Line(pt1, pt2)
+        self.__win.draw_line(line, fill)
+        
+        fill = "white"
+        if self.has_bottom_wall == True:
+            fill = "blue"
+        pt1 = Point(self.__x2, self.__y2)
+        pt2 = Point(self.__x1, self.__y2)
+        line = Line(pt1, pt2)
+        self.__win.draw_line(line, fill)
+
+        fill = "white"
         if self.has_left_wall == True:
-            print("has top")
-            pt1 = Point(self.__x1, self.__y2)
-            print(pt1.X, pt1.Y)
-            pt2 = Point(self.__x1, self.__y1)
-            line = Line(pt1, pt2)
-            self.__win.draw_line(line, "orange")
-            print("look a new line?")
+            fill = "orange"
+        pt1 = Point(self.__x1, self.__y2)
+        pt2 = Point(self.__x1, self.__y1)
+        line = Line(pt1, pt2)
+        self.__win.draw_line(line, fill)
+
     
 
     def draw_move(self, to_cell, undo=False):
-        fill = "red" if undo == True else "grey"
+        if self.__win is None:
+            return
+        fill = "hot pink" if undo == True else "grey"
 
         centerX = ((self.__x2 - self.__x1) / 2 ) + self.__x1
         centerY = ((self.__y2 - self.__y1) / 2 ) + self.__y1
@@ -123,22 +125,67 @@ class cell:
         self.__win.draw_line(line, fill)
 
 
+class Maze:
+    def __init__(
+        self,
+        x1,
+        y1,
+        num_rows,
+        num_cols,
+        cell_size_x,
+        cell_size_y,
+        win=None,
+    ):
+        self.x1 = x1
+        self.y1 = y1
+        self.num_rows = num_rows
+        self.num_cols = num_cols
+        self.cell_size_x = cell_size_x
+        self.cell_size_y = cell_size_y
+        self.__win = win
+
+        self.__cells = [[0] * self.num_rows] * self.num_cols
+        self.__create_cells()
+    
+    def __create_cells(self):
+        for i in range(self.num_cols):
+            for j in range(self.num_rows):
+                self.__cells[i][j] = Cell(self.__win)
+
+        for i in range(self.num_cols):
+            for j in range(self.num_rows):
+                self.__draw_cell(i,j)
+
+    def __draw_cell(self, i ,j):
+        pt1x = (i * self.cell_size_x) + self.x1
+        pt2x = ((i + 1) * self.cell_size_x) + self.x1
+        pt1y = (j * self.cell_size_y) + self.y1
+        pt2y = ((j + 1) * self.cell_size_y) + self.y1
+
+        self.__cells[i][j].draw(pt1x, pt1y, pt2x, pt2y)
+        self.__animate()
+
+    def __animate(self):
+        if self.__win is None:
+            return
+        self.__win.redraw()
+        time.sleep(0.03)
+    
+    def __break_entrance_and_exit(self):
+        # remove top left wall
+        self.__cells[0][0].has_top_wall = False
+
+        # remove bottom right wall
+        self.__cells[self.num_cols][self.num_rows].has_bottom_wall = False
+
+
+
 def main():
     win = Window(800, 600)
     
-    cell1 = cell(win)
-    cell1.draw(10,10,40,40)
-
-    cell2 = cell(win)
-    cell2.draw(50,10,80,40)
-
-    cell3 = cell(win)
-    cell3.draw(10,50,40,80)
+    myMaze = Maze(20, 20, 12, 16, 20, 20, win)
     
-    cell1.draw_move(cell2)
-    cell2.draw_move(cell3)
-
     win.wait_for_close()
 
-
-main()
+if __name__ == "__main__":
+    main()
