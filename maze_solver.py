@@ -1,5 +1,6 @@
 from tkinter import Tk, BOTH, Canvas
 import time
+import random
 
 class Window:
 
@@ -62,6 +63,8 @@ class Cell:
         self.__y1 = -1
         self.__x2 = -1
         self.__y2 = -1
+
+        self.visited = False
     
     
     def draw(self, x1, y1, x2, y2):
@@ -135,6 +138,7 @@ class Maze:
         cell_size_x,
         cell_size_y,
         win=None,
+        seed=None
     ):
         self.x1 = x1
         self.y1 = y1
@@ -143,19 +147,26 @@ class Maze:
         self.cell_size_x = cell_size_x
         self.cell_size_y = cell_size_y
         self.__win = win
-
-        self.__cells = [[0] * self.num_rows] * self.num_cols
+        self.__seed = seed
+        
+        if self.__seed != None:
+            random.seed(seed)
+        self.__cells = []
         self.__create_cells()
         self.__break_entrance_and_exit()
+        self.__break_walls_r(0, 0)
     
     def __create_cells(self):
         for i in range(self.num_cols):
+            col = []
             for j in range(self.num_rows):
-                self.__cells[i][j] = Cell(self.__win)
-
+                col.append(Cell(self.__win))
+            self.__cells.append(col)
+        
         for i in range(self.num_cols):
             for j in range(self.num_rows):
-                self.__draw_cell(i,j)
+                self.__draw_cell(i, j)
+        
 
     def __draw_cell(self, i ,j):
         pt1x = (i * self.cell_size_x) + self.x1
@@ -181,9 +192,84 @@ class Maze:
         self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False
         self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
 
+    def __break_walls_r(self, i, j):
+        
+        while True:
+
+            # list to hold the visitable cells
+            visitable_cells = []
+
+            # mark current cell visited
+            self.__cells[i][j].visited = True
+            
+            # add adjacent cells to visit list if .visited == False
+            # check up
+            if j - 1 > -1:
+                print(f"{i}:{j-1} {self.__cells[i][(j - 1)].visited}")
+                if self.__cells[i][(j - 1)].visited == False:
+                    visitable_cells.append((i, j - 1, "up")) # tuple
+            # check right
+            if i + 1 < self.num_cols:
+                print(f"{i + 1}:{j} {self.__cells[i + 1][j].visited}") # changed
+                if self.__cells[i + 1][j].visited == False:
+                    visitable_cells.append((i + 1, j, "right"))
+            # check down
+            if j + 1 < self.num_rows:
+                print(f"{i}:{j + 1} {self.__cells[i][(j + 1)].visited}")
+                if self.__cells[i][(j + 1)].visited == False:
+                    visitable_cells.append((i, j + 1, "down"))
+            # check left
+            if i - 1 > -1:
+                print(f"{i-1}:{j} {self.__cells[(i - 1)][j].visited}")
+                if self.__cells[(i - 1)][j].visited == False:
+                    visitable_cells.append((i - 1, j, "left"))
+
+            print(f"{i}:{j}  {visitable_cells}")
+            # are there any directions to go? Return if not.
+            if len(visitable_cells) == 0:
+                # render current cell
+                print("draw cell")
+                print(f"top wall: {self.__cells[i][j].has_top_wall}")
+                print(f"bottom wall: {self.__cells[i][j].has_bottom_wall}")
+                self.__draw_cell(i, j)
+                return
+
+            # pick random direction
+            new_direction = random.choice(visitable_cells)
+            k = new_direction[0]
+            l = new_direction[1]
+            new_cell = self.__cells[k][l]
+            
+            # break walls to new cell.
+            print(f"new direction: {new_direction[2]}")
+            if new_direction[2] == "up":
+                self.__cells[i][j].has_top_wall = False
+                self.__cells[k][l].has_bottom_wall = False
+            
+            elif new_direction[2] == "right":
+                self.__cells[i][j].has_right_wall = False
+                self.__cells[k][l].has_left_wall = False
+
+            elif new_direction[2] == "down":
+                self.__cells[i][j].has_bottom_wall = False
+                self.__cells[k][l].has_top_wall = False
+            
+            elif new_direction[2] == "left":
+                self.__cells[i][j].has_left_wall = False
+                self.__cells[k][l].has_right_wall = False
+            
+            # move to new cell by calling __break_walls_r
+            self.__break_walls_r(new_direction[0], new_direction[1])
+        
+      
+        
+
+        
+            
+
 
 def main():
-    win = Window(800, 600)
+    win = Window(1200, 600)
     
     myMaze = Maze(20, 20, 12, 16, 20, 20, win)
     
