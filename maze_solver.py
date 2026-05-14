@@ -155,6 +155,7 @@ class Maze:
         self.__create_cells()
         self.__break_entrance_and_exit()
         self.__break_walls_r(0, 0)
+        self.__reset_cells_visited()
     
     def __create_cells(self):
         for i in range(self.num_cols):
@@ -192,8 +193,7 @@ class Maze:
         self.__cells[self.num_cols - 1][self.num_rows - 1].has_bottom_wall = False
         self.__draw_cell(self.num_cols - 1, self.num_rows - 1)
 
-    def __break_walls_r(self, i, j):
-        
+    def __break_walls_r(self, i, j):  
         while True:
 
             # list to hold the visitable cells
@@ -261,8 +261,11 @@ class Maze:
             # move to new cell by calling __break_walls_r
             self.__break_walls_r(new_direction[0], new_direction[1])
         
-      
-        
+
+    def __reset_cells_visited(self):
+        for i in range(self.num_cols):
+            for j in range(self.num_rows):
+                self.__cells[i][j].visited = False
 
         
             
