@@ -14,7 +14,7 @@ class Window:
         self.__root = Tk()
         self.__root.title()
 
-        self.canvas = Canvas(self.__root)
+        self.canvas = Canvas(self.__root, width=self.width, height=self.height)
         self.canvas.pack()
 
         self.__root.protocol("WM_DELETE_WINDOW", self.close)
@@ -182,7 +182,7 @@ class Maze:
         if self.__win is None:
             return
         self.__win.redraw()
-        time.sleep(0.03)
+        time.sleep(0.01)
     
     def __break_entrance_and_exit(self):
         # remove top left wall
@@ -205,32 +205,32 @@ class Maze:
             # add adjacent cells to visit list if .visited == False
             # check up
             if j - 1 > -1:
-                print(f"{i}:{j-1} {self.__cells[i][(j - 1)].visited}")
+                # print(f"{i}:{j-1} {self.__cells[i][(j - 1)].visited}")
                 if self.__cells[i][(j - 1)].visited == False:
                     visitable_cells.append((i, j - 1, "up")) # tuple
             # check right
             if i + 1 < self.num_cols:
-                print(f"{i + 1}:{j} {self.__cells[i + 1][j].visited}") # changed
+                # print(f"{i + 1}:{j} {self.__cells[i + 1][j].visited}") # changed
                 if self.__cells[i + 1][j].visited == False:
                     visitable_cells.append((i + 1, j, "right"))
             # check down
             if j + 1 < self.num_rows:
-                print(f"{i}:{j + 1} {self.__cells[i][(j + 1)].visited}")
+                # print(f"{i}:{j + 1} {self.__cells[i][(j + 1)].visited}")
                 if self.__cells[i][(j + 1)].visited == False:
                     visitable_cells.append((i, j + 1, "down"))
             # check left
             if i - 1 > -1:
-                print(f"{i-1}:{j} {self.__cells[(i - 1)][j].visited}")
+                # print(f"{i-1}:{j} {self.__cells[(i - 1)][j].visited}")
                 if self.__cells[(i - 1)][j].visited == False:
                     visitable_cells.append((i - 1, j, "left"))
 
-            print(f"{i}:{j}  {visitable_cells}")
+            # print(f"{i}:{j}  {visitable_cells}")
             # are there any directions to go? Return if not.
             if len(visitable_cells) == 0:
                 # render current cell
-                print("draw cell")
-                print(f"top wall: {self.__cells[i][j].has_top_wall}")
-                print(f"bottom wall: {self.__cells[i][j].has_bottom_wall}")
+                # print("draw cell")
+                # print(f"top wall: {self.__cells[i][j].has_top_wall}")
+                # print(f"bottom wall: {self.__cells[i][j].has_bottom_wall}")
                 self.__draw_cell(i, j)
                 return
 
@@ -241,7 +241,7 @@ class Maze:
             new_cell = self.__cells[k][l]
             
             # break walls to new cell.
-            print(f"new direction: {new_direction[2]}")
+            # print(f"new direction: {new_direction[2]}")
             if new_direction[2] == "up":
                 self.__cells[i][j].has_top_wall = False
                 self.__cells[k][l].has_bottom_wall = False
@@ -267,14 +267,71 @@ class Maze:
             for j in range(self.num_rows):
                 self.__cells[i][j].visited = False
 
-        
-            
 
+    def solve(self):
+        return self._solve_r(0, 0)
+        
+    def _solve_r(self, i, j):
+        
+        #animate the solution
+        self.__animate()
+
+        # mark current cell as visited
+        self.__cells[i][j].visited = True
+
+        # are you at the finish
+        if self.__cells[i][j] == self.__cells[self.num_cols - 1][self.num_rows -1]:
+            return True
+        
+        # follow path.
+        # check right wall
+        if self.__cells[i][j].has_right_wall == False and self.__cells[i + 1][j].visited == False:
+            # move to this cell
+            self.__cells[i][j].draw_move(self.__cells[i + 1][j], undo=False)
+            # call _solve_r on new cell position
+            if self._solve_r(i + 1, j):
+                return True
+            # undo draw move
+            self.__cells[i][j].draw_move(self.__cells[i + 1][j], undo=True)
+
+        # check bottom wall
+        if self.__cells[i][j].has_bottom_wall == False and self.__cells[i][(j + 1)].visited == False:
+            # draw move to this cell
+            self.__cells[i][j].draw_move(self.__cells[i][(j + 1)], undo=False)
+            # call _solve_r on new cell position
+            if self._solve_r(i, j + 1):
+                return True
+            # undo draw move
+            self.__cells[i][j].draw_move(self.__cells[i][(j + 1)], undo=True)
+            
+        # check left wall
+        if self.__cells[i][j].has_left_wall == False and self.__cells[(i - 1)][j].visited == False:
+            # move to this cell
+            self.__cells[i][j].draw_move(self.__cells[(i - 1)][j], undo=False)
+            # call _solve_r on new cell position
+            if self._solve_r(i - 1, j):
+                return True
+            # undo draw move
+            self.__cells[i][j].draw_move(self.__cells[(i - 1)][j], undo=True)
+        
+        # check top wall
+        if self.__cells[i][j].has_top_wall == False and self.__cells[i][(j - 1)].visited == False:
+            # move to this cell
+            self.__cells[i][j].draw_move(self.__cells[i][(j - 1)], undo=False)
+            # call _solve_r on new cell position
+            if self._solve_r(i, j - 1):
+                return True
+            # undo draw move
+            self.__cells[i][j].draw_move(self.__cells[i][(j - 1)], undo=True)
+
+        # dead end
+        return False
 
 def main():
-    win = Window(1200, 600)
+    win = Window(1200, 800)
     
-    myMaze = Maze(20, 20, 12, 16, 20, 20, win)
+    myMaze = Maze(20, 20, 35, 55, 15, 15, win)
+    myMaze.solve()
     
     win.wait_for_close()
 
